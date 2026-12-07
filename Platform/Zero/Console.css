@@ -10,9 +10,10 @@
 #DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }
 #DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }
 #DevConsole .Stamp span.On { opacity: 1; }
-#DevConsole .Log { height: min(32vh, 230px); overflow: auto; margin: 0 14px 14px; padding: 12px 14px; border-radius: 16px; background: #0A0A0A; font-size: 13px; line-height: 20px; color: #fff; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
-#DevConsole .Log div { display: flex; gap: 14px; white-space: pre-wrap; word-break: break-word; }
-#DevConsole .Log i { flex: none; min-width: 11.2em; font-style: normal; color: #737373; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#DevConsole .Log { height: min(32vh, 230px); overflow-y: auto; margin: 0 14px 14px; padding: 12px 14px; border-radius: 16px; background: #0A0A0A; font-size: 13px; line-height: 20px; color: #fff; scrollbar-width: none; }
+#DevConsole .Log div { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }
+#DevConsole .Log i { flex: none; min-width: 9.2em; font-style: normal; color: #737373; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 #Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }
 @media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }
+#DevConsole .Log::-webkit-scrollbar { display: none; }

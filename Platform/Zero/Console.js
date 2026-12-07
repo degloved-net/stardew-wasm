@@ -1,5 +1,5 @@
 (function () {
-  const Version = 9;
+  const Version = 10;
   const Style = "";
   const Keep = 400;
   const Shown = 120;
