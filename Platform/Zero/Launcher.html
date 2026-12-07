@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000;color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="Icon.png">
+<title>Stardew Valley</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Stardew Valley launcher.">
+<style>
+#Cover { --Appear: 600ms; --Fade: 520ms; --Dim: 520ms; --Ramp: 200ms; --Dissolve: 700ms; }
+#Cover > * { opacity: 0; transition: opacity var(--Appear) ease; }
+#Cover.Shown > * { opacity: 1; }
+#Cover .Track i { transition: width var(--Ramp) linear, background-color var(--Dim) ease; }
+#Cover.Out { opacity: 0; transition: opacity var(--Dissolve) ease; pointer-events: none; }
+#Edition { display: inline-grid; vertical-align: top; }
+#Edition > span { grid-area: 1 / 1; opacity: 0; transition: opacity var(--Fade) ease; }
+#Cover .Logo img { filter: grayscale(0) brightness(1); transition: filter var(--Dim) ease; }
+#Cover.Failed .Logo img { filter: grayscale(1) brightness(0.7345); }
+
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#Cover { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; color: #e8eaed; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+
+#Cover .Logo { display: flex; justify-content: center; margin-bottom: 34px; }
+#Cover .Logo img { display: block; width: min(122px, 24.5vw); height: auto; max-height: 80px; object-fit: contain; }
+#Cover .Track { width: min(207px, 41.3vw); height: 8px; background: #0f0f0f; border-radius: 999px; overflow: hidden; }
+#Cover .Track i { display: block; height: 6px; width: 0; margin: 1px; background: #E27A3E; border-radius: 999px; max-width: calc(100% - 2px); }
+#Corner { position: absolute; left: 17px; bottom: 17px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+#Note { position: absolute; right: 20px; bottom: 17px; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+<div id="Cover">
+<div class="Logo"><img src="Stardew.png" alt="Stardew Valley"></div>
+<div class="Track"><i id="Fill"></i></div>
+<div id="Corner"><span>Stardew </span><span id="Edition"><span></span><span></span><span></span></span></div>
+<div id="Note">ARX © Chalant</div>
+</div>
+<script src="Config.js"></script>
+<script src="Motion.js"></script>
+<script src="Archive.js"></script>
+<script src="Errors.js"></script>
+<script src="Backend.js"></script>
+<script src="Saves.js"></script>
+<script src="Runtime.js"></script>
+<script src="Frontend.js"></script>
+<script>Frontend.Start();</script>
+</body>
+</html>

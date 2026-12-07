@@ -1,1 +1,4 @@
+Platform/Dist/
+.DS_Store
+*-debug.log
 .idea
