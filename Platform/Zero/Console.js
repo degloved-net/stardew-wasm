@@ -1,12 +1,12 @@
 (function () {
-  const Version = 6;
+  const Version = 8;
   const Style = "";
   const Keep = 400;
   const Shown = 120;
   const Previous = window.ArxConsole;
   if (Previous && Previous.Version >= Version) return;
 
-  const State = { Version: Version, Lines: Previous ? Previous.Lines : [], Hosts: Previous ? Previous.Hosts : new Map(), Dead: false, Destroy: null };
+  const State = { Version: Version, Lines: Previous ? Previous.Lines : [], Dead: false, Destroy: null };
   if (Previous) Previous.Destroy();
   window.ArxConsole = State;
 
@@ -25,11 +25,16 @@
   let Timer = 0;
   let Count = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
   let Current = "";
-  const Born = performance.now();
-
+  
   const Clock = function (Time) {
-    const Total = Math.max(0, Math.floor(Time / 1000));
-    return String(Math.floor(Total / 60)).padStart(2, "0") + ":" + String(Total % 60).padStart(2, "0");
+    const Tenths = Math.max(0, Math.floor(Time / 100));
+    const Total = Math.floor(Tenths / 10);
+    return String(Math.floor(Total / 60)).padStart(2, "0") + ":" + String(Total % 60).padStart(2, "0") + "." + (Tenths % 10);
+  };
+
+  const Real = function (Time) {
+    const Date_ = new Date(Time);
+    return [Date_.getHours(), Date_.getMinutes(), Date_.getSeconds()].map(function (Part) { return String(Part).padStart(2, "0"); }).join(":");
   };
 
   const Text = function (Value) {
@@ -44,7 +49,7 @@
 
   const Add = function (Level, Message, Abs, Mark) {
     Count += 1;
-    State.Lines.push({ Abs: Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
+    State.Lines.push({ Abs: Abs, Wall: performance.timeOrigin + Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
     if (State.Lines.length > Keep) State.Lines.shift();
   };
 
@@ -63,44 +68,6 @@
   };
   Arx.Lines.forEach(Take);
   Arx.Listen = Take;
-
-  const Name = function (Url) {
-    try {
-      const Parsed = new URL(Url, location.href);
-      return Parsed.protocol === "blob:" ? "blob" : Parsed.host || Parsed.protocol.replace(":", "");
-    } catch (Failure) {
-      return "page";
-    }
-  };
-
-  const Fetched = window.fetch;
-  const Real = Fetched.bind(window);
-  window.fetch = function (Input, Init) {
-    if (State.Dead) return Real(Input, Init);
-    const Url = typeof Input === "string" ? Input : Input && Input.url ? Input.url : String(Input);
-    const Key = Name(Url);
-    let Entry = State.Hosts.get(Key);
-    if (!Entry) {
-      Entry = { Active: 0, Done: 0, Failed: 0, Bytes: 0, Slowest: 0, Last: "-" };
-      State.Hosts.set(Key, Entry);
-    }
-    Entry.Active += 1;
-    const Start = performance.now();
-    return Real(Input, Init).then(function (Response) {
-      Entry.Active -= 1;
-      Entry.Done += 1;
-      Entry.Bytes += Number(Response.headers.get("content-length")) || 0;
-      Entry.Slowest = Math.max(Entry.Slowest, performance.now() - Start);
-      Entry.Last = String(Response.status);
-      if (!Response.ok) Entry.Failed += 1;
-      return Response;
-    }, function (Failure) {
-      Entry.Active -= 1;
-      Entry.Failed += 1;
-      Entry.Last = "error";
-      throw Failure;
-    });
-  };
 
   const Visible = function () {
     const Cover = document.getElementById("Cover");
@@ -150,64 +117,16 @@
     const Stamp = Make("div", "Stamp");
     Stamp.append(Make("span"), Make("span"));
     Head.append(Make("div", "Name", "ARX Console for " + Product()), Stamp);
-    const Stats = Make("div", "Stats");
-    for (const Label of ["Step", "Elapsed", "Graphics", "Memory"]) {
-      if (Label === "Graphics" && window.uewGpuCheck === undefined) continue;
-      const Tile = Make("div", "Tile");
-      Tile.append(Make("b", "", Label), Make("span", "", "-"));
-      Tile.dataset.k = Label;
-      Stats.append(Tile);
-    }
-    const Net = Make("div", "Net");
     const Log = Make("div", "Log");
-    const Foot = Make("div", "Foot");
-    const Buttons = Make("div");
-    const Copy = Make("button", "", "Copy log");
-    const Clear = Make("button", "", "Clear");
-    Buttons.append(Copy, Clear);
-    Foot.append(Make("span", "", "Press / to close"), Buttons);
-    Card.append(Head, Stats, Net, Log, Foot);
+    Card.append(Head, Log);
     Root.append(Card);
-    Copy.addEventListener("click", function () {
-      const Body = State.Lines.map(function (Line) { return Clock(Line.Abs) + " " + Line.Text; }).join("\n");
-      if (navigator.clipboard) navigator.clipboard.writeText(Body).then(function () {
-        Copy.textContent = "Copied";
-        setTimeout(function () { Copy.textContent = "Copy log"; }, 1400);
-      });
-    });
-    Clear.addEventListener("click", function () {
-      State.Lines.length = 0;
-      Draw();
-    });
     document.body.appendChild(Root);
-  };
-
-  const Put = function (Label, Value) {
-    const Tile = Root.querySelector('.Tile[data-k="' + Label + '"] span');
-    if (Tile && Tile.textContent !== Value) Tile.textContent = Value;
   };
 
   const Draw = function () {
     if (!Root) return;
-    const Splash = document.getElementById("splash-status");
     const Said = Edition();
     if (Said) Swap(Said);
-    const Graphics = window.uewUseWebGL ? "WebGL 2" : navigator.gpu ? "WebGPU" : "none";
-    const Fill = document.getElementById("Fill");
-    const Share = Fill ? parseFloat(Fill.style.width) / 100 || 0 : 0;
-    const Phases = typeof Config === "object" && Config.Phases ? Config.Phases : null;
-    const Label = !Phases ? "waiting" : Share < Phases.Check[1] ? "checking" : Share < Phases.Download[1] ? "downloading" : Share < Phases.Start[1] ? "starting" : "extracting";
-    Put("Step", Splash && Splash.textContent ? Splash.textContent : Label);
-    Put("Elapsed", Clock(performance.now() - Born));
-    Put("Graphics", Graphics);
-    Put("Memory", performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : "-");
-    const Net = Root.querySelector(".Net");
-    Net.textContent = "";
-    for (const [Key, Entry] of State.Hosts) {
-      const Row = Make("div");
-      Row.append(Make("span", Entry.Failed ? "Bad" : "", Key), Make("em", "", Entry.Active + " active"), Make("em", "", Entry.Done + " done"), Make("em", Entry.Failed ? "Bad" : "", Entry.Failed + " failed"), Make("em", "", (Entry.Bytes / 1048576).toFixed(1) + " MB"), Make("em", "", "slowest " + Math.round(Entry.Slowest) + " ms"), Make("em", "", "last " + Entry.Last));
-      Net.append(Row);
-    }
     const Log = Root.querySelector(".Log");
     const Last = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
     if (Log.dataset.last !== String(Last) || !Last) {
@@ -215,8 +134,8 @@
       const Stuck = Log.scrollHeight - Log.scrollTop - Log.clientHeight < 40;
       Log.textContent = "";
       for (const Line of State.Lines.slice(-Shown)) {
-        const Row = Make("div", Line.Mark || (Line.Level === "error" ? "Fail" : Line.Level === "warn" ? "Warn" : ""));
-        Row.append(Make("i", "", Clock(Line.Abs)), document.createTextNode(Line.Text));
+        const Row = Make("div");
+        Row.append(Make("i", "", Clock(Line.Abs)), Make("i", "", Real(Line.Wall)), document.createTextNode(Line.Text));
         Log.append(Row);
       }
       if (Stuck) Log.scrollTop = Log.scrollHeight;

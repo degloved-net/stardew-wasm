@@ -1,12 +1,12 @@
 (function () {
-  const Version = 6;
-  const Style = "#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; color: #e8eaed; --Fade: 520ms; }\n#DevConsole .Sheet { width: min(880px, 100%); max-height: min(50vh, 400px); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open { pointer-events: auto; }\n#DevConsole.Open .Sheet { opacity: 1; transform: none; }\n#DevConsole .Sheet > * { opacity: 0; transform: translateY(8px); transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open .Sheet > * { opacity: 1; transform: none; }\n#DevConsole.Open .Sheet > :nth-child(1) { transition-delay: 60ms; }\n#DevConsole.Open .Sheet > :nth-child(2) { transition-delay: 100ms; }\n#DevConsole.Open .Sheet > :nth-child(3) { transition-delay: 140ms; }\n#DevConsole.Open .Sheet > :nth-child(4) { transition-delay: 180ms; }\n#DevConsole.Open .Sheet > :nth-child(5) { transition-delay: 220ms; }\n#DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }\n#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }\n#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }\n#DevConsole .Stamp span.On { opacity: 1; }\n#DevConsole .Stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 18px 12px; }\n#DevConsole .Tile { min-width: 96px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; }\n#DevConsole .Tile b { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8b9099; margin-bottom: 3px; }\n#DevConsole .Tile span { font: 500 13px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #f1f3f5; white-space: nowrap; }\n#DevConsole .Net { margin: 0 18px 10px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; font: 500 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #b8bcc4; }\n#DevConsole .Net:empty { display: none; }\n#DevConsole .Net div { display: flex; gap: 14px; }\n#DevConsole .Net em { font-style: normal; color: #8b9099; }\n#DevConsole .Net .Bad { color: #ff8a7a; }\n#DevConsole .Log { flex: 1 1 auto; min-height: 90px; overflow: auto; margin: 0 18px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c4c8cf; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }\n#DevConsole .Log div { white-space: pre-wrap; word-break: break-word; }\n#DevConsole .Log i { font-style: normal; color: #6d727b; margin-right: 10px; }\n#DevConsole .Log .Arx { color: #f1f3f5; }\n#DevConsole .Log .Warn { color: #f2c46d; }\n#DevConsole .Log .Fail { color: #ff8a7a; }\n#DevConsole .Foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 14px; font-size: 12px; color: #8b9099; }\n#DevConsole .Foot div { display: flex; gap: 8px; }\n#DevConsole button { font: 500 12px/1 inherit; font-family: inherit; color: #e8eaed; padding: 8px 13px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: background 160ms ease; }\n#DevConsole button:hover { background: rgba(255, 255, 255, 0.11); }\n#Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }\n@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }\n";
+  const Version = 8;
+  const Style = "#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; color: #fff; --Fade: 520ms; }\n#DevConsole .Sheet { width: min(880px, 100%); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open { pointer-events: auto; }\n#DevConsole.Open .Sheet { opacity: 1; transform: none; }\n#DevConsole .Sheet > * { opacity: 0; transform: translateY(8px); transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open .Sheet > * { opacity: 1; transform: none; }\n#DevConsole.Open .Sheet > :nth-child(1) { transition-delay: 60ms; }\n#DevConsole.Open .Sheet > :nth-child(2) { transition-delay: 120ms; }\n#DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }\n#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }\n#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }\n#DevConsole .Stamp span.On { opacity: 1; }\n#DevConsole .Log { height: min(32vh, 230px); overflow: auto; margin: 0 14px 14px; padding: 12px 14px; border-radius: 16px; background: #0A0A0A; font-size: 13px; line-height: 20px; color: #fff; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }\n#DevConsole .Log div { display: flex; gap: 14px; white-space: pre-wrap; word-break: break-word; }\n#DevConsole .Log i { flex: none; font-style: normal; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }\n#DevConsole .Log i:first-child { min-width: 4.2em; }\n#DevConsole .Log i:nth-child(2) { min-width: 5.2em; }\n#Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }\n@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }\n";
   const Keep = 400;
   const Shown = 120;
   const Previous = window.ArxConsole;
   if (Previous && Previous.Version >= Version) return;
 
-  const State = { Version: Version, Lines: Previous ? Previous.Lines : [], Hosts: Previous ? Previous.Hosts : new Map(), Dead: false, Destroy: null };
+  const State = { Version: Version, Lines: Previous ? Previous.Lines : [], Dead: false, Destroy: null };
   if (Previous) Previous.Destroy();
   window.ArxConsole = State;
 
@@ -25,11 +25,16 @@
   let Timer = 0;
   let Count = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
   let Current = "";
-  const Born = performance.now();
-
+  
   const Clock = function (Time) {
-    const Total = Math.max(0, Math.floor(Time / 1000));
-    return String(Math.floor(Total / 60)).padStart(2, "0") + ":" + String(Total % 60).padStart(2, "0");
+    const Tenths = Math.max(0, Math.floor(Time / 100));
+    const Total = Math.floor(Tenths / 10);
+    return String(Math.floor(Total / 60)).padStart(2, "0") + ":" + String(Total % 60).padStart(2, "0") + "." + (Tenths % 10);
+  };
+
+  const Real = function (Time) {
+    const Date_ = new Date(Time);
+    return [Date_.getHours(), Date_.getMinutes(), Date_.getSeconds()].map(function (Part) { return String(Part).padStart(2, "0"); }).join(":");
   };
 
   const Text = function (Value) {
@@ -44,7 +49,7 @@
 
   const Add = function (Level, Message, Abs, Mark) {
     Count += 1;
-    State.Lines.push({ Abs: Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
+    State.Lines.push({ Abs: Abs, Wall: performance.timeOrigin + Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
     if (State.Lines.length > Keep) State.Lines.shift();
   };
 
@@ -63,44 +68,6 @@
   };
   Arx.Lines.forEach(Take);
   Arx.Listen = Take;
-
-  const Name = function (Url) {
-    try {
-      const Parsed = new URL(Url, location.href);
-      return Parsed.protocol === "blob:" ? "blob" : Parsed.host || Parsed.protocol.replace(":", "");
-    } catch (Failure) {
-      return "page";
-    }
-  };
-
-  const Fetched = window.fetch;
-  const Real = Fetched.bind(window);
-  window.fetch = function (Input, Init) {
-    if (State.Dead) return Real(Input, Init);
-    const Url = typeof Input === "string" ? Input : Input && Input.url ? Input.url : String(Input);
-    const Key = Name(Url);
-    let Entry = State.Hosts.get(Key);
-    if (!Entry) {
-      Entry = { Active: 0, Done: 0, Failed: 0, Bytes: 0, Slowest: 0, Last: "-" };
-      State.Hosts.set(Key, Entry);
-    }
-    Entry.Active += 1;
-    const Start = performance.now();
-    return Real(Input, Init).then(function (Response) {
-      Entry.Active -= 1;
-      Entry.Done += 1;
-      Entry.Bytes += Number(Response.headers.get("content-length")) || 0;
-      Entry.Slowest = Math.max(Entry.Slowest, performance.now() - Start);
-      Entry.Last = String(Response.status);
-      if (!Response.ok) Entry.Failed += 1;
-      return Response;
-    }, function (Failure) {
-      Entry.Active -= 1;
-      Entry.Failed += 1;
-      Entry.Last = "error";
-      throw Failure;
-    });
-  };
 
   const Visible = function () {
     const Cover = document.getElementById("Cover");
@@ -150,64 +117,16 @@
     const Stamp = Make("div", "Stamp");
     Stamp.append(Make("span"), Make("span"));
     Head.append(Make("div", "Name", "ARX Console for " + Product()), Stamp);
-    const Stats = Make("div", "Stats");
-    for (const Label of ["Step", "Elapsed", "Graphics", "Memory"]) {
-      if (Label === "Graphics" && window.uewGpuCheck === undefined) continue;
-      const Tile = Make("div", "Tile");
-      Tile.append(Make("b", "", Label), Make("span", "", "-"));
-      Tile.dataset.k = Label;
-      Stats.append(Tile);
-    }
-    const Net = Make("div", "Net");
     const Log = Make("div", "Log");
-    const Foot = Make("div", "Foot");
-    const Buttons = Make("div");
-    const Copy = Make("button", "", "Copy log");
-    const Clear = Make("button", "", "Clear");
-    Buttons.append(Copy, Clear);
-    Foot.append(Make("span", "", "Press / to close"), Buttons);
-    Card.append(Head, Stats, Net, Log, Foot);
+    Card.append(Head, Log);
     Root.append(Card);
-    Copy.addEventListener("click", function () {
-      const Body = State.Lines.map(function (Line) { return Clock(Line.Abs) + " " + Line.Text; }).join("\n");
-      if (navigator.clipboard) navigator.clipboard.writeText(Body).then(function () {
-        Copy.textContent = "Copied";
-        setTimeout(function () { Copy.textContent = "Copy log"; }, 1400);
-      });
-    });
-    Clear.addEventListener("click", function () {
-      State.Lines.length = 0;
-      Draw();
-    });
     document.body.appendChild(Root);
-  };
-
-  const Put = function (Label, Value) {
-    const Tile = Root.querySelector('.Tile[data-k="' + Label + '"] span');
-    if (Tile && Tile.textContent !== Value) Tile.textContent = Value;
   };
 
   const Draw = function () {
     if (!Root) return;
-    const Splash = document.getElementById("splash-status");
     const Said = Edition();
     if (Said) Swap(Said);
-    const Graphics = window.uewUseWebGL ? "WebGL 2" : navigator.gpu ? "WebGPU" : "none";
-    const Fill = document.getElementById("Fill");
-    const Share = Fill ? parseFloat(Fill.style.width) / 100 || 0 : 0;
-    const Phases = typeof Config === "object" && Config.Phases ? Config.Phases : null;
-    const Label = !Phases ? "waiting" : Share < Phases.Check[1] ? "checking" : Share < Phases.Download[1] ? "downloading" : Share < Phases.Start[1] ? "starting" : "extracting";
-    Put("Step", Splash && Splash.textContent ? Splash.textContent : Label);
-    Put("Elapsed", Clock(performance.now() - Born));
-    Put("Graphics", Graphics);
-    Put("Memory", performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : "-");
-    const Net = Root.querySelector(".Net");
-    Net.textContent = "";
-    for (const [Key, Entry] of State.Hosts) {
-      const Row = Make("div");
-      Row.append(Make("span", Entry.Failed ? "Bad" : "", Key), Make("em", "", Entry.Active + " active"), Make("em", "", Entry.Done + " done"), Make("em", Entry.Failed ? "Bad" : "", Entry.Failed + " failed"), Make("em", "", (Entry.Bytes / 1048576).toFixed(1) + " MB"), Make("em", "", "slowest " + Math.round(Entry.Slowest) + " ms"), Make("em", "", "last " + Entry.Last));
-      Net.append(Row);
-    }
     const Log = Root.querySelector(".Log");
     const Last = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
     if (Log.dataset.last !== String(Last) || !Last) {
@@ -215,8 +134,8 @@
       const Stuck = Log.scrollHeight - Log.scrollTop - Log.clientHeight < 40;
       Log.textContent = "";
       for (const Line of State.Lines.slice(-Shown)) {
-        const Row = Make("div", Line.Mark || (Line.Level === "error" ? "Fail" : Line.Level === "warn" ? "Warn" : ""));
-        Row.append(Make("i", "", Clock(Line.Abs)), document.createTextNode(Line.Text));
+        const Row = Make("div");
+        Row.append(Make("i", "", Clock(Line.Abs)), Make("i", "", Real(Line.Wall)), document.createTextNode(Line.Text));
         Log.append(Row);
       }
       if (Stuck) Log.scrollTop = Log.scrollHeight;
