@@ -4,7 +4,7 @@ Single-file offline launcher for the Stardew Valley WASM port, run with Concerne
 
 ## Layout
 
-- `Platform/Zero/` launcher source: Config, Motion, Errors, Backend, Archive, Saves, Runtime, Frontend, Launcher.html, plus the Publish and Bundle tools.
+- `Platform/Zero/` launcher source: Config, Motion, Errors, Backend, Archive, Saves, Runtime, Frontend, Launcher.html, plus the Publish, Bundle and Prepare tools. `Console.js` and `Console.css` are the developer console (press / on the loading screen). Prepare bakes them into the release's `Framework/dotnet.js`, so they update with releases.
 - `Platform/SDK/` node tests for Backend, Archive and Bundle.
 - `Platform/Releases/<YY>/<M>/<N>/` one folder per release, changed files only, with a `Signed.json`.
 - `Platform/Dist/` built launcher, gitignored.
