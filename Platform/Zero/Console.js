@@ -1,5 +1,5 @@
 (function () {
-  const Version = 11;
+  const Version = 12;
   const Style = "";
   const Keep = 400;
   const Shown = 120;
@@ -48,6 +48,11 @@
     }
   };
 
+  const Product = function () {
+    const Corner = document.querySelector("#Corner > span");
+    return Corner && Corner.textContent.trim() ? Corner.textContent.trim() : "this game";
+  };
+
   const Known = [
     [/Breadcrumbs:\s*Startup_PreInit/, "Starting The Engine"],
     [/Breadcrumbs:\s*Startup_LoadGlobalShaders/, "Loading Shaders"],
@@ -81,7 +86,7 @@
     if (State.Lines.length > Keep) State.Lines.shift();
   };
 
-  for (const Level of ["log", "info", "warn", "error"]) {
+  for (const Level of /Stardew/.test(Product()) ? [] : ["log", "info", "warn", "error"]) {
     const Real = console[Level].bind(console);
     console[Level] = function () {
       if (!State.Dead) Add(Level, Pretty(Array.prototype.map.call(arguments, Text).join(" ")), performance.now(), "");
@@ -111,10 +116,6 @@
     return Node;
   };
 
-  const Product = function () {
-    const Corner = document.querySelector("#Corner > span");
-    return Corner && Corner.textContent.trim() ? Corner.textContent.trim() : "this game";
-  };
 
   const Edition = function () {
     const Holder = document.getElementById("Edition");

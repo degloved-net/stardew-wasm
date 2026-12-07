@@ -1,5 +1,5 @@
 (function () {
-  const Version = 11;
+  const Version = 12;
   const Style = "#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; color: #fff; --Fade: 520ms; }\n#DevConsole .Sheet { width: min(880px, 100%); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; transform: translateY(calc(100% + 80px)); transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }\n#DevConsole.Open { pointer-events: auto; }\n#DevConsole.Open .Sheet { transform: none; }\n#DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }\n#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }\n#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }\n#DevConsole .Stamp span.On { opacity: 1; }\n#DevConsole .Log { height: min(32vh, 230px); overflow-y: auto; margin: 0 14px 14px; padding: 12px 14px; border-radius: 16px; background: #0A0A0A; font-size: 13px; line-height: 20px; color: #fff; scrollbar-width: none; }\n#DevConsole .Log div { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }\n#DevConsole .Log i { flex: none; min-width: 9.2em; font-style: normal; color: #737373; font-variant-numeric: tabular-nums; white-space: nowrap; }\n#Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }\n@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet { transition: none; } }\n#DevConsole .Log::-webkit-scrollbar { display: none; }\n";
   const Keep = 400;
   const Shown = 120;
@@ -48,6 +48,11 @@
     }
   };
 
+  const Product = function () {
+    const Corner = document.querySelector("#Corner > span");
+    return Corner && Corner.textContent.trim() ? Corner.textContent.trim() : "this game";
+  };
+
   const Known = [
     [/Breadcrumbs:\s*Startup_PreInit/, "Starting The Engine"],
     [/Breadcrumbs:\s*Startup_LoadGlobalShaders/, "Loading Shaders"],
@@ -81,7 +86,7 @@
     if (State.Lines.length > Keep) State.Lines.shift();
   };
 
-  for (const Level of ["log", "info", "warn", "error"]) {
+  for (const Level of /Stardew/.test(Product()) ? [] : ["log", "info", "warn", "error"]) {
     const Real = console[Level].bind(console);
     console[Level] = function () {
       if (!State.Dead) Add(Level, Pretty(Array.prototype.map.call(arguments, Text).join(" ")), performance.now(), "");
@@ -111,10 +116,6 @@
     return Node;
   };
 
-  const Product = function () {
-    const Corner = document.querySelector("#Corner > span");
-    return Corner && Corner.textContent.trim() ? Corner.textContent.trim() : "this game";
-  };
 
   const Edition = function () {
     const Holder = document.getElementById("Edition");
