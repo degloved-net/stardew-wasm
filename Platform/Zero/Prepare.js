@@ -1,13 +1,18 @@
 const Fs = require("node:fs");
 const Path = require("node:path");
 
+const Compose = function (Folder) {
+  const Style = Fs.readFileSync(Path.join(Folder, "Console.css"), "utf8");
+  const Code = Fs.readFileSync(Path.join(Folder, "Console.js"), "utf8");
+  const Slot = 'const Style = "";';
+  if (Code.split(Slot).length !== 2) throw new Error("Console.js has no single Style slot");
+  return Code.replace(Slot, function () { return "const Style = " + JSON.stringify(Style) + ";"; });
+};
+
 const Prepare = function (Source) {
-  const Style = Fs.readFileSync(Path.join(__dirname, "Console.css"), "utf8");
-  const Code = Fs.readFileSync(Path.join(__dirname, "Console.js"), "utf8");
   const Original = Fs.readFileSync(Source, "utf8");
   if (Original.indexOf("DevConsole") !== -1) throw new Error("The source already has the console");
-  const Head = "(function () { const Sheet = document.createElement(\"style\"); Sheet.textContent = " + JSON.stringify(Style) + "; document.head.appendChild(Sheet); })();\n";
-  return Head + Code + Original;
+  return Compose(__dirname) + Original;
 };
 
 if (require.main === module) {
@@ -19,4 +24,5 @@ if (require.main === module) {
   console.log(Target);
 }
 
+Prepare.Compose = Compose;
 module.exports = Prepare;

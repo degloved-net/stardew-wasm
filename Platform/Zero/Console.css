@@ -1,5 +1,5 @@
-#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #e8eaed; }
-#DevConsole .Sheet { width: min(880px, 100%); max-height: min(50vh, 400px); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6); overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #e8eaed; --Fade: 520ms; }
+#DevConsole .Sheet { width: min(880px, 100%); max-height: min(50vh, 400px); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 #DevConsole.Open { pointer-events: auto; }
 #DevConsole.Open .Sheet { opacity: 1; transform: none; }
 #DevConsole .Sheet > * { opacity: 0; transform: translateY(8px); transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -10,27 +10,28 @@
 #DevConsole.Open .Sheet > :nth-child(4) { transition-delay: 180ms; }
 #DevConsole.Open .Sheet > :nth-child(5) { transition-delay: 220ms; }
 #DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
-#DevConsole .Head .Name { display: flex; align-items: center; }
-#DevConsole .Keys { display: flex; gap: 6px; }
-#DevConsole kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 4px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); color: #b8bcc4; }
+#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }
+#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }
+#DevConsole .Stamp span.On { opacity: 1; }
 #DevConsole .Stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 18px 12px; }
-#DevConsole .Tile { min-width: 96px; padding: 10px 14px; border-radius: 16px; background: #0f0f0f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+#DevConsole .Tile { min-width: 96px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; }
 #DevConsole .Tile b { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8b9099; margin-bottom: 3px; }
 #DevConsole .Tile span { font: 500 13px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #f1f3f5; white-space: nowrap; }
-#DevConsole .Net { margin: 0 18px 10px; padding: 10px 14px; border-radius: 16px; background: #0f0f0f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.06); font: 500 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #b8bcc4; }
+#DevConsole .Net { margin: 0 18px 10px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; font: 500 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #b8bcc4; }
 #DevConsole .Net:empty { display: none; }
 #DevConsole .Net div { display: flex; gap: 14px; }
 #DevConsole .Net em { font-style: normal; color: #8b9099; }
 #DevConsole .Net .Bad { color: #ff8a7a; }
-#DevConsole .Log { flex: 1 1 auto; min-height: 90px; overflow: auto; margin: 0 18px; padding: 10px 14px; border-radius: 16px; background: #0f0f0f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.06); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c4c8cf; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+#DevConsole .Log { flex: 1 1 auto; min-height: 90px; overflow: auto; margin: 0 18px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c4c8cf; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
 #DevConsole .Log div { white-space: pre-wrap; word-break: break-word; }
 #DevConsole .Log i { font-style: normal; color: #6d727b; margin-right: 10px; }
+#DevConsole .Log .Arx { color: #f1f3f5; }
 #DevConsole .Log .Warn { color: #f2c46d; }
 #DevConsole .Log .Fail { color: #ff8a7a; }
 #DevConsole .Foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 14px; font-size: 12px; color: #8b9099; }
 #DevConsole .Foot div { display: flex; gap: 8px; }
-#DevConsole button { font: 500 12px/1 inherit; font-family: inherit; color: #e8eaed; padding: 8px 13px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
-#DevConsole button:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.18); }
-@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }
+#DevConsole button { font: 500 12px/1 inherit; font-family: inherit; color: #e8eaed; padding: 8px 13px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: background 160ms ease; }
+#DevConsole button:hover { background: rgba(255, 255, 255, 0.11); }
 #Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 #Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }
+@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }

@@ -1,14 +1,32 @@
 (function () {
+  const Version = 5;
+  const Style = "";
   const Keep = 400;
   const Shown = 120;
-  const Lines = [];
-  const Hosts = new Map();
-  const Born = performance.now();
-  let Began = 0;
+  const Previous = window.ArxConsole;
+  if (Previous && Previous.Version >= Version) return;
+
+  const State = { Version: Version, Lines: Previous ? Previous.Lines : [], Hosts: Previous ? Previous.Hosts : new Map(), Dead: false, Destroy: null };
+  if (Previous) Previous.Destroy();
+  window.ArxConsole = State;
+
+  const Arx = window.Arx || (window.Arx = { Lines: [], Listen: null });
+  if (!Arx.Push) {
+    Arx.Push = function (Text) {
+      const Line = { At: performance.now(), Text: Text };
+      Arx.Lines.push(Line);
+      if (Arx.Lines.length > Keep) Arx.Lines.shift();
+      if (Arx.Listen) Arx.Listen(Line);
+    };
+  }
+
   let Open = false;
   let Root = null;
   let Timer = 0;
-  let Count = 0;
+  let Count = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
+  let Current = "";
+  let Release = "";
+  const Born = performance.now();
 
   const Clock = function (Time) {
     const Total = Math.max(0, Math.floor(Time / 1000));
@@ -25,15 +43,27 @@
     }
   };
 
+  const Add = function (Level, Message, Abs, Mark) {
+    Count += 1;
+    State.Lines.push({ Abs: Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
+    if (State.Lines.length > Keep) State.Lines.shift();
+  };
+
   for (const Level of ["log", "info", "warn", "error"]) {
-    const Native = console[Level].bind(console);
+    const Real = console[Level].bind(console);
     console[Level] = function () {
-      Count += 1;
-      Lines.push({ Time: performance.now() - Began, Level: Level, Text: Array.prototype.map.call(arguments, Text).join(" "), Id: Count });
-      if (Lines.length > Keep) Lines.shift();
-      Native.apply(null, arguments);
+      if (!State.Dead) Add(Level, Array.prototype.map.call(arguments, Text).join(" "), performance.now(), "");
+      Real.apply(null, arguments);
     };
   }
+
+  const Take = function (Line) {
+    if (Line.Seen) return;
+    Line.Seen = true;
+    Add("log", Line.Text, Line.At, "Arx");
+  };
+  Arx.Lines.forEach(Take);
+  Arx.Listen = Take;
 
   const Name = function (Url) {
     try {
@@ -44,14 +74,16 @@
     }
   };
 
-  const Real = window.fetch.bind(window);
+  const Fetched = window.fetch;
+  const Real = Fetched.bind(window);
   window.fetch = function (Input, Init) {
+    if (State.Dead) return Real(Input, Init);
     const Url = typeof Input === "string" ? Input : Input && Input.url ? Input.url : String(Input);
     const Key = Name(Url);
-    let Entry = Hosts.get(Key);
+    let Entry = State.Hosts.get(Key);
     if (!Entry) {
       Entry = { Active: 0, Done: 0, Failed: 0, Bytes: 0, Slowest: 0, Last: "-" };
-      Hosts.set(Key, Entry);
+      State.Hosts.set(Key, Entry);
     }
     Entry.Active += 1;
     const Start = performance.now();
@@ -88,16 +120,37 @@
     return Corner && Corner.textContent.trim() ? Corner.textContent.trim() : "this game";
   };
 
+  const Edition = function () {
+    const Holder = document.getElementById("Edition");
+    const Live = Holder ? Array.from(Holder.children).filter(function (Layer) { return Layer.style.opacity === "1"; }).pop() : null;
+    return Live ? Live.textContent : "";
+  };
+
+  const Swap = function (Next) {
+    if (!Root || Next === Current) return;
+    const Faces = Root.querySelectorAll(".Stamp span");
+    const Old = Array.from(Faces).find(function (Face) { return Face.classList.contains("On"); });
+    const Fresh = Array.from(Faces).find(function (Face) { return Face !== Old; });
+    Fresh.textContent = Next;
+    Fresh.classList.add("On");
+    if (Old) Old.classList.remove("On");
+    Current = Next;
+  };
+
   const Build = function () {
+    if (!document.getElementById("DevStyle")) {
+      const Sheet = Make("style");
+      Sheet.id = "DevStyle";
+      Sheet.textContent = Style;
+      document.head.appendChild(Sheet);
+    }
     Root = Make("div");
     Root.id = "DevConsole";
-    const Sheet = Make("div", "Sheet");
+    const Card = Make("div", "Sheet");
     const Head = Make("div", "Head");
-    const Title = Make("div", "Name");
-    Title.append(Make("span", "", "ARX Console for " + Product()));
-    const Keys = Make("div", "Keys");
-    Keys.append(Make("kbd", "", "/"), Make("kbd", "", "Esc"));
-    Head.append(Title, Keys);
+    const Stamp = Make("div", "Stamp");
+    Stamp.append(Make("span"), Make("span"));
+    Head.append(Make("div", "Name", "ARX Console for " + Product()), Stamp);
     const Stats = Make("div", "Stats");
     for (const Label of ["Version", "Step", "Progress", "Elapsed", "Graphics", "Memory"]) {
       if (Label === "Graphics" && window.uewGpuCheck === undefined) continue;
@@ -114,17 +167,17 @@
     const Clear = Make("button", "", "Clear");
     Buttons.append(Copy, Clear);
     Foot.append(Make("span", "", "Press / to close"), Buttons);
-    Sheet.append(Head, Stats, Net, Log, Foot);
-    Root.append(Sheet);
+    Card.append(Head, Stats, Net, Log, Foot);
+    Root.append(Card);
     Copy.addEventListener("click", function () {
-      const Body = Lines.map(function (Line) { return Clock(Line.Time) + " " + Line.Text; }).join("\n");
+      const Body = State.Lines.map(function (Line) { return Clock(Line.Abs) + " " + Line.Text; }).join("\n");
       if (navigator.clipboard) navigator.clipboard.writeText(Body).then(function () {
         Copy.textContent = "Copied";
         setTimeout(function () { Copy.textContent = "Copy log"; }, 1400);
       });
     });
     Clear.addEventListener("click", function () {
-      Lines.length = 0;
+      State.Lines.length = 0;
       Draw();
     });
     document.body.appendChild(Root);
@@ -139,36 +192,40 @@
     if (!Root) return;
     const Splash = document.getElementById("splash-status");
     const Percent = document.getElementById("splash-percent");
-    const Edition = Array.from(document.querySelectorAll("#Edition > span")).map(function (Node) { return Node.textContent; }).filter(Boolean).pop();
+    const Said = Edition();
+    if (Said) Swap(Said);
+    if (Said && !/^(\(|Error)/.test(Said)) Release = Said;
     const Graphics = window.uewUseWebGL ? "WebGL 2" : navigator.gpu ? "WebGPU" : "none";
-    Put("Version", Edition || "-");
     const Fill = document.getElementById("Fill");
     const Share = Fill ? parseFloat(Fill.style.width) / 100 || 0 : 0;
     const Phases = typeof Config === "object" && Config.Phases ? Config.Phases : null;
     const Label = !Phases ? "waiting" : Share < Phases.Check[1] ? "checking" : Share < Phases.Download[1] ? "downloading" : Share < Phases.Start[1] ? "starting" : "extracting";
+    if (!Release) {
+      const Local = State.Lines.find(function (Line) { return /^Local Release /.test(Line.Text); });
+      if (Local) Release = Local.Text.slice(14);
+    }
+    Put("Version", Release || "-");
     Put("Step", Splash && Splash.textContent ? Splash.textContent : Label);
     Put("Progress", Percent ? Percent.textContent : Math.round(Share * 100) + "%");
-    Put("Elapsed", Clock(performance.now() - (Began || Born)));
+    Put("Elapsed", Clock(performance.now() - Born));
     Put("Graphics", Graphics);
-    const Heap = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : "-";
-    Put("Memory", Heap);
+    Put("Memory", performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : "-");
     const Net = Root.querySelector(".Net");
     Net.textContent = "";
-    for (const [Key, Entry] of Hosts) {
+    for (const [Key, Entry] of State.Hosts) {
       const Row = Make("div");
-      const Bad = Make("span", Entry.Failed ? "Bad" : "", Key);
-      Row.append(Bad, Make("em", "", Entry.Active + " active"), Make("em", "", Entry.Done + " done"), Make("em", Entry.Failed ? "Bad" : "", Entry.Failed + " failed"), Make("em", "", (Entry.Bytes / 1048576).toFixed(1) + " MB"), Make("em", "", "slowest " + Math.round(Entry.Slowest) + " ms"), Make("em", "", "last " + Entry.Last));
+      Row.append(Make("span", Entry.Failed ? "Bad" : "", Key), Make("em", "", Entry.Active + " active"), Make("em", "", Entry.Done + " done"), Make("em", Entry.Failed ? "Bad" : "", Entry.Failed + " failed"), Make("em", "", (Entry.Bytes / 1048576).toFixed(1) + " MB"), Make("em", "", "slowest " + Math.round(Entry.Slowest) + " ms"), Make("em", "", "last " + Entry.Last));
       Net.append(Row);
     }
     const Log = Root.querySelector(".Log");
-    const Last = Lines.length ? Lines[Lines.length - 1].Id : 0;
+    const Last = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
     if (Log.dataset.last !== String(Last) || !Last) {
       Log.dataset.last = String(Last);
       const Stuck = Log.scrollHeight - Log.scrollTop - Log.clientHeight < 40;
       Log.textContent = "";
-      for (const Line of Lines.slice(-Shown)) {
-        const Row = Make("div", Line.Level === "error" ? "Fail" : Line.Level === "warn" ? "Warn" : "");
-        Row.append(Make("i", "", Clock(Line.Time)), document.createTextNode(Line.Text));
+      for (const Line of State.Lines.slice(-Shown)) {
+        const Row = Make("div", Line.Mark || (Line.Level === "error" ? "Fail" : Line.Level === "warn" ? "Warn" : ""));
+        Row.append(Make("i", "", Clock(Line.Abs)), document.createTextNode(Line.Text));
         Log.append(Row);
       }
       if (Stuck) Log.scrollTop = Log.scrollHeight;
@@ -181,12 +238,14 @@
     const Cover = document.getElementById("Cover");
     if (Cover) Cover.classList.toggle("Dev", Open);
     if (Open) {
+      Current = "";
+      Root.querySelectorAll(".Stamp span").forEach(function (Face) { Face.classList.remove("On"); Face.textContent = ""; });
       Draw();
       requestAnimationFrame(function () { Root.classList.add("Open"); });
       Timer = setInterval(function () {
         if (!Visible()) return Toggle(false);
         Draw();
-      }, 250);
+      }, 120);
     } else {
       Root.classList.remove("Open");
       clearInterval(Timer);
@@ -196,11 +255,9 @@
   const Watch = setInterval(function () {
     const Cover = document.getElementById("Cover");
     if (Cover && getComputedStyle(Cover).display !== "none" && !Cover.classList.contains("Shown")) Cover.classList.add("Shown");
-    const Splash = document.getElementById("splash");
-    if (Splash && Splash.classList.contains("on") && !Began) Began = performance.now();
-  }, 100);
+  }, 200);
 
-  window.addEventListener("keydown", function (Event) {
+  const Key = function (Event) {
     if (Event.ctrlKey || Event.metaKey || Event.altKey) return;
     const Target = Event.target;
     if (Target && /^(INPUT|TEXTAREA)$/.test(Target.tagName)) return;
@@ -213,5 +270,18 @@
       Event.preventDefault();
       Toggle(false);
     }
-  }, true);
+  };
+  window.addEventListener("keydown", Key, true);
+
+  State.Destroy = function () {
+    State.Dead = true;
+    clearInterval(Timer);
+    clearInterval(Watch);
+    window.removeEventListener("keydown", Key, true);
+    const Cover = document.getElementById("Cover");
+    if (Cover) Cover.classList.remove("Dev");
+    if (Root) Root.remove();
+    const Sheet = document.getElementById("DevStyle");
+    if (Sheet) Sheet.remove();
+  };
 })();

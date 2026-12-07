@@ -35,3 +35,7 @@ The private signing key is never committed.
 
 - `node --test Platform/SDK/Backend.js Platform/SDK/Archive.js Platform/SDK/Bundle.js`
 - `node Platform/Zero/Bundle.js`
+
+## Console
+
+`Console.js` and `Console.css` are the developer console (press / on the loading screen). Bundle embeds it in `Launcher.html` so it is open during updates, and Prepare bakes the same copy into the release payload. The newer `Version` constant wins and takes over the older instance, so bump `Version` in `Console.js` whenever the console changes. The launcher writes clean PascalCase update lines to `window.Arx`, which the console shows.

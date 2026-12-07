@@ -304,6 +304,7 @@ const Backend = (function () {
             throw new Fault("Integrity", "The download does not match its signed checksum");
           }
           Favored = Index;
+          Log("downloaded", Source.Name, File.Name, File.Size);
           return Buffer;
         } catch (Failure) {
           Causes.push(Failure.Code || "Network");
@@ -462,6 +463,8 @@ const Backend = (function () {
 
       Target = Choice.Manifest.Version;
       Busy = Boolean(Saved) && Fresh && Lacking(Saved.Manifest, Held).length === 0;
+      Log("plan", Needed.length, Choice.Manifest.Files.length);
+      Phase("Download", 0);
       try {
         await Prepare(Needed, Held);
       } catch (Failure) {

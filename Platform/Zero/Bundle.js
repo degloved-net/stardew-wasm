@@ -28,7 +28,7 @@ const Bundle = function (Source, Output, Changes, Root, Packed) {
   const Folder = Path.dirname(Source);
   const Page = Fs.readFileSync(Source, "utf8");
   const Built = Page.replace(/<script src="([A-Za-z]+\.js)"><\/script>/g, function (Whole, Name) {
-    let Code = Fs.readFileSync(Path.join(Folder, Name), "utf8");
+    let Code = Name === "Console.js" && Fs.existsSync(Path.join(Folder, "Prepare.js")) ? require(Path.join(Folder, "Prepare.js")).Compose(Folder) : Fs.readFileSync(Path.join(Folder, Name), "utf8");
     for (const [From, To] of Changes || []) Code = Code.split(From).join(To);
     if (Code.indexOf("</script") !== -1) throw new Error(Name + " contains a closing script tag");
     return "<script>\n" + Code + "</script>";
