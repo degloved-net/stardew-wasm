@@ -83,13 +83,18 @@
     return Node;
   };
 
+  const Product = function () {
+    const Corner = document.querySelector("#Corner > span");
+    return Corner && Corner.textContent.trim() ? Corner.textContent.trim() : "this game";
+  };
+
   const Build = function () {
     Root = Make("div");
     Root.id = "DevConsole";
     const Sheet = Make("div", "Sheet");
     const Head = Make("div", "Head");
     const Title = Make("div", "Name");
-    Title.append(Make("span", "Dot"), Make("span", "", "Console"));
+    Title.append(Make("span", "", "ARX Console for " + Product()));
     const Keys = Make("div", "Keys");
     Keys.append(Make("kbd", "", "/"), Make("kbd", "", "Esc"));
     Head.append(Title, Keys);
