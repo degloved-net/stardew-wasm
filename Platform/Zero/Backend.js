@@ -229,30 +229,49 @@ const Backend = (function () {
     };
 
     const Find = async function (Rounds) {
-      const Total = Rounds * Settings.Source.Hosts.length;
+      const Hosts = Settings.Source.Hosts;
+      const Grace = Settings.Net.Grace === undefined ? 1200 : Settings.Net.Grace;
       const Causes = [];
-      let Tried = 0;
       for (let Round = 0; Round < Rounds; Round++) {
         if (Round) await Backoff(Round);
-        for (const Source of Settings.Source.Hosts) {
-          Phase("Check", Tried / Total);
-          Tried++;
+        Phase("Check", Round / Rounds);
+        const Answers = [];
+        let Settle = null;
+        const Done = new Promise(function (Resolve) { Settle = Resolve; });
+        let Open = Hosts.length;
+        let Timer = null;
+        const Close = function () {
+          Open--;
+          if (Open === 0) Settle();
+        };
+        Hosts.forEach(function (Source, Order) {
           const Controller = new AbortController();
-          try {
-            const Response = await Within(
-              Fetch(Locate(Source, Settings.Source.Manifest, true), { cache: "no-store", signal: Controller.signal }),
-              Settings.Net.Check,
-              Controller
-            );
-            if (!Response.ok) throw Rejected(Response);
-            const Text = await Within(Response.text(), Settings.Net.Check, Controller);
-            const Found = await Read(Text);
-            Log("manifest", Source.Name, Found.Manifest.Version);
-            return Found;
-          } catch (Failure) {
-            Causes.push({ Source: Source.Name, Code: Failure.Code || "Network", Status: Failure.Status || 0, Message: Failure.message });
-            Log("manifest failed", Source.Name, Failure.Code || "", Failure.message);
-          }
+          (async function () {
+            try {
+              const Response = await Within(
+                Fetch(Locate(Source, Settings.Source.Manifest, true), { cache: "no-store", signal: Controller.signal }),
+                Settings.Net.Check,
+                Controller
+              );
+              if (!Response.ok) throw Rejected(Response);
+              const Text = await Within(Response.text(), Settings.Net.Check, Controller);
+              const Found = await Read(Text);
+              Log("manifest", Source.Name, Found.Manifest.Version);
+              Answers.push({ Found: Found, Order: Order });
+              if (Timer === null) Timer = setTimeout(Settle, Grace);
+            } catch (Failure) {
+              Causes.push({ Source: Source.Name, Code: Failure.Code || "Network", Status: Failure.Status || 0, Message: Failure.message });
+              Log("manifest failed", Source.Name, Failure.Code || "", Failure.message);
+            }
+          })().then(Close, Close);
+        });
+        await Done;
+        clearTimeout(Timer);
+        if (Answers.length) {
+          Answers.sort(function (Left, Right) {
+            return Compare(Right.Found.Manifest.Version, Left.Found.Manifest.Version) || Left.Order - Right.Order;
+          });
+          return Answers[0].Found;
         }
       }
       const Gone = new Fault("Unreachable", "No source answered with a valid manifest");

@@ -181,6 +181,21 @@ Test("an older manifest is ignored: no rollbacks", async function () {
   Assert.equal(Release.Origin, "Offline");
 });
 
+Test("a stale mirror answering first does not hide a newer release on another mirror", async function () {
+  const State = World(Good);
+  const Stale = Fs.readFileSync(Path.join(State.Base, "Latest.json"));
+  Write(State.Base, "26.12.2", { "Framework/Lib.wasm": Buffer.from("wasm-two") });
+  Sign(State.Base, Good);
+  const Plain = State.Fetch;
+  State.Fetch = async function (Url) {
+    if (new URL(Url).hostname === "two.test" && /Latest\.json$/.test(Url)) return new Response(Stale, { status: 200 });
+    if (new URL(Url).hostname === "one.test" && /Latest\.json$/.test(Url)) await new Promise(function (Done) { setTimeout(Done, 50); });
+    return Plain(Url);
+  };
+  const Release = await Engine(State, Memory(), Good.Key).Run();
+  Assert.equal(Release.Version, "26.12.2");
+});
+
 Test("a damaged file from one mirror is thrown away and fetched from the next", async function () {
   const State = World(Good);
   State.Corrupt.add("One:Platform/Releases/26/12/1/Content.tar00");
