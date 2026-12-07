@@ -1,6 +1,6 @@
 (function () {
-  const Version = 8;
-  const Style = "#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; color: #fff; --Fade: 520ms; }\n#DevConsole .Sheet { width: min(880px, 100%); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open { pointer-events: auto; }\n#DevConsole.Open .Sheet { opacity: 1; transform: none; }\n#DevConsole .Sheet > * { opacity: 0; transform: translateY(8px); transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open .Sheet > * { opacity: 1; transform: none; }\n#DevConsole.Open .Sheet > :nth-child(1) { transition-delay: 60ms; }\n#DevConsole.Open .Sheet > :nth-child(2) { transition-delay: 120ms; }\n#DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }\n#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }\n#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }\n#DevConsole .Stamp span.On { opacity: 1; }\n#DevConsole .Log { height: min(32vh, 230px); overflow: auto; margin: 0 14px 14px; padding: 12px 14px; border-radius: 16px; background: #0A0A0A; font-size: 13px; line-height: 20px; color: #fff; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }\n#DevConsole .Log div { display: flex; gap: 14px; white-space: pre-wrap; word-break: break-word; }\n#DevConsole .Log i { flex: none; font-style: normal; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }\n#DevConsole .Log i:first-child { min-width: 4.2em; }\n#DevConsole .Log i:nth-child(2) { min-width: 5.2em; }\n#Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }\n@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }\n";
+  const Version = 9;
+  const Style = "#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; color: #fff; --Fade: 520ms; }\n#DevConsole .Sheet { width: min(880px, 100%); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open { pointer-events: auto; }\n#DevConsole.Open .Sheet { opacity: 1; transform: none; }\n#DevConsole .Sheet > * { opacity: 0; transform: translateY(8px); transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open .Sheet > * { opacity: 1; transform: none; }\n#DevConsole.Open .Sheet > :nth-child(1) { transition-delay: 60ms; }\n#DevConsole.Open .Sheet > :nth-child(2) { transition-delay: 120ms; }\n#DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }\n#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }\n#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }\n#DevConsole .Stamp span.On { opacity: 1; }\n#DevConsole .Log { height: min(32vh, 230px); overflow: auto; margin: 0 14px 14px; padding: 12px 14px; border-radius: 16px; background: #0A0A0A; font-size: 13px; line-height: 20px; color: #fff; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }\n#DevConsole .Log div { display: flex; gap: 14px; white-space: pre-wrap; word-break: break-word; }\n#DevConsole .Log i { flex: none; min-width: 11.2em; font-style: normal; color: #737373; font-variant-numeric: tabular-nums; white-space: nowrap; }\n#Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }\n@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }\n";
   const Keep = 400;
   const Shown = 120;
   const Previous = window.ArxConsole;
@@ -33,8 +33,9 @@
   };
 
   const Real = function (Time) {
-    const Date_ = new Date(Time);
-    return [Date_.getHours(), Date_.getMinutes(), Date_.getSeconds()].map(function (Part) { return String(Part).padStart(2, "0"); }).join(":");
+    const Moment = new Date(Time);
+    const Hour = ((Moment.getHours() + 11) % 12) + 1;
+    return Hour + ":" + String(Moment.getMinutes()).padStart(2, "0") + ":" + String(Moment.getSeconds()).padStart(2, "0");
   };
 
   const Text = function (Value) {
@@ -47,6 +48,33 @@
     }
   };
 
+  const Known = [
+    [/Breadcrumbs:\s*Startup_PreInit/, "Starting The Engine"],
+    [/Breadcrumbs:\s*Startup_LoadGlobalShaders/, "Loading Shaders"],
+    [/Breadcrumbs:\s*Startup_LoadScriptPackages/, "Loading Game Scripts"],
+    [/Breadcrumbs:\s*Startup_LoadNonNativePackages/, "Loading Game Data"],
+    [/Breadcrumbs:\s*Startup_CreateViewport/, "Setting Up The Display"],
+    [/Breadcrumbs:\s*Startup_Total/, "Startup Finished"],
+    [/LoadMap:\s*MENU_Main_p/, "Loading The Main Menu"],
+    [/OnLoaded LocalID/, "Loading Your Profile"],
+    [/Flushed async loaders/, "Finished Loading Assets"],
+    [/^\[gl\] frame 1 /, "First Frame Drawn"]
+  ];
+
+  const Keep_ = ["WebGL", "WebGPU", "PsyNet", "JSPI", "RocketLeague"];
+
+  const Pretty = function (Message) {
+    const Flat = String(Message).replace(/\s+/g, " ").trim();
+    for (const [Pattern, Reply] of Known) if (Pattern.test(Flat)) return Reply;
+    let Work = Flat.replace(/^\[([\w-]+)\]\s*/, "$1 ");
+    Keep_.forEach(function (Word, Index) { Work = Work.split(Word).join("\u0001" + Index + "\u0002"); });
+    Work = Work.replace(/_+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+    Work = Work.replace(/[:;,()\[\]{}=<>"'!?|*#]+/g, " ").replace(/\.(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+    Work = Work.replace(/\u0001(\d)\u0002/g, function (Whole, Index) { return Keep_[Number(Index)]; });
+    const Cased = Work.split(" ").map(function (Word) { return Word.charAt(0).toUpperCase() + Word.slice(1); }).join(" ");
+    return Cased.length > 220 ? Cased.slice(0, 217) + "..." : Cased;
+  };
+
   const Add = function (Level, Message, Abs, Mark) {
     Count += 1;
     State.Lines.push({ Abs: Abs, Wall: performance.timeOrigin + Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
@@ -56,7 +84,7 @@
   for (const Level of ["log", "info", "warn", "error"]) {
     const Real = console[Level].bind(console);
     console[Level] = function () {
-      if (!State.Dead) Add(Level, Array.prototype.map.call(arguments, Text).join(" "), performance.now(), "");
+      if (!State.Dead) Add(Level, Pretty(Array.prototype.map.call(arguments, Text).join(" ")), performance.now(), "");
       Real.apply(null, arguments);
     };
   }
@@ -71,7 +99,9 @@
 
   const Visible = function () {
     const Cover = document.getElementById("Cover");
-    return Boolean(Cover) && getComputedStyle(Cover).display !== "none";
+    if (!Cover || Cover.classList.contains("Out")) return false;
+    const Look = getComputedStyle(Cover);
+    return Look.display !== "none" && Number(Look.opacity) > 0.05;
   };
 
   const Make = function (Tag, Class, Content) {
@@ -135,7 +165,7 @@
       Log.textContent = "";
       for (const Line of State.Lines.slice(-Shown)) {
         const Row = Make("div");
-        Row.append(Make("i", "", Clock(Line.Abs)), Make("i", "", Real(Line.Wall)), document.createTextNode(Line.Text));
+        Row.append(Make("i", "", Clock(Line.Abs) + " (" + Real(Line.Wall) + ")"), document.createTextNode(Line.Text));
         Log.append(Row);
       }
       if (Stuck) Log.scrollTop = Log.scrollHeight;

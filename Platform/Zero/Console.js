@@ -1,5 +1,5 @@
 (function () {
-  const Version = 8;
+  const Version = 9;
   const Style = "";
   const Keep = 400;
   const Shown = 120;
@@ -33,8 +33,9 @@
   };
 
   const Real = function (Time) {
-    const Date_ = new Date(Time);
-    return [Date_.getHours(), Date_.getMinutes(), Date_.getSeconds()].map(function (Part) { return String(Part).padStart(2, "0"); }).join(":");
+    const Moment = new Date(Time);
+    const Hour = ((Moment.getHours() + 11) % 12) + 1;
+    return Hour + ":" + String(Moment.getMinutes()).padStart(2, "0") + ":" + String(Moment.getSeconds()).padStart(2, "0");
   };
 
   const Text = function (Value) {
@@ -47,6 +48,33 @@
     }
   };
 
+  const Known = [
+    [/Breadcrumbs:\s*Startup_PreInit/, "Starting The Engine"],
+    [/Breadcrumbs:\s*Startup_LoadGlobalShaders/, "Loading Shaders"],
+    [/Breadcrumbs:\s*Startup_LoadScriptPackages/, "Loading Game Scripts"],
+    [/Breadcrumbs:\s*Startup_LoadNonNativePackages/, "Loading Game Data"],
+    [/Breadcrumbs:\s*Startup_CreateViewport/, "Setting Up The Display"],
+    [/Breadcrumbs:\s*Startup_Total/, "Startup Finished"],
+    [/LoadMap:\s*MENU_Main_p/, "Loading The Main Menu"],
+    [/OnLoaded LocalID/, "Loading Your Profile"],
+    [/Flushed async loaders/, "Finished Loading Assets"],
+    [/^\[gl\] frame 1 /, "First Frame Drawn"]
+  ];
+
+  const Keep_ = ["WebGL", "WebGPU", "PsyNet", "JSPI", "RocketLeague"];
+
+  const Pretty = function (Message) {
+    const Flat = String(Message).replace(/\s+/g, " ").trim();
+    for (const [Pattern, Reply] of Known) if (Pattern.test(Flat)) return Reply;
+    let Work = Flat.replace(/^\[([\w-]+)\]\s*/, "$1 ");
+    Keep_.forEach(function (Word, Index) { Work = Work.split(Word).join("\u0001" + Index + "\u0002"); });
+    Work = Work.replace(/_+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+    Work = Work.replace(/[:;,()\[\]{}=<>"'!?|*#]+/g, " ").replace(/\.(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+    Work = Work.replace(/\u0001(\d)\u0002/g, function (Whole, Index) { return Keep_[Number(Index)]; });
+    const Cased = Work.split(" ").map(function (Word) { return Word.charAt(0).toUpperCase() + Word.slice(1); }).join(" ");
+    return Cased.length > 220 ? Cased.slice(0, 217) + "..." : Cased;
+  };
+
   const Add = function (Level, Message, Abs, Mark) {
     Count += 1;
     State.Lines.push({ Abs: Abs, Wall: performance.timeOrigin + Abs, Level: Level, Text: Message, Id: Count, Mark: Mark });
@@ -56,7 +84,7 @@
   for (const Level of ["log", "info", "warn", "error"]) {
     const Real = console[Level].bind(console);
     console[Level] = function () {
-      if (!State.Dead) Add(Level, Array.prototype.map.call(arguments, Text).join(" "), performance.now(), "");
+      if (!State.Dead) Add(Level, Pretty(Array.prototype.map.call(arguments, Text).join(" ")), performance.now(), "");
       Real.apply(null, arguments);
     };
   }
@@ -71,7 +99,9 @@
 
   const Visible = function () {
     const Cover = document.getElementById("Cover");
-    return Boolean(Cover) && getComputedStyle(Cover).display !== "none";
+    if (!Cover || Cover.classList.contains("Out")) return false;
+    const Look = getComputedStyle(Cover);
+    return Look.display !== "none" && Number(Look.opacity) > 0.05;
   };
 
   const Make = function (Tag, Class, Content) {
@@ -135,7 +165,7 @@
       Log.textContent = "";
       for (const Line of State.Lines.slice(-Shown)) {
         const Row = Make("div");
-        Row.append(Make("i", "", Clock(Line.Abs)), Make("i", "", Real(Line.Wall)), document.createTextNode(Line.Text));
+        Row.append(Make("i", "", Clock(Line.Abs) + " (" + Real(Line.Wall) + ")"), document.createTextNode(Line.Text));
         Log.append(Row);
       }
       if (Stuck) Log.scrollTop = Log.scrollHeight;
