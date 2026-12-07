@@ -25,6 +25,10 @@ const Frontend = (function () {
     if (Head === "no manifest") return "Manifest None";
     if (Head === "older manifest ignored") return "Manifest Older " + Rest[0];
     if (Head === "release failed") return "Update Failed " + Rest[0] + (Rest[1] ? " " + Rest[1] : "");
+    if (Head === "storage ready") return "Storage Ready " + Rest[0] + " Ms";
+    if (Head === "storage blocked") return "Storage Blocked By Another Tab";
+    if (Head === "storage unavailable") return "Storage Unavailable Using Memory Only";
+    if (Head === "cache") return "Cache Holds " + Rest[0] + " Files, Release Has " + Rest[1] + " Cached And " + Rest[2] + " Missing";
     if (Head === "saved for offline") return "Saved Release " + Rest[0];
     return [Pascal(Head)].concat(Rest.map(Pascal)).join(" ");
   };
@@ -58,6 +62,13 @@ const Frontend = (function () {
   const Start = async function () {
     const Born = Date.now();
     Say("Launcher Start");
+    Say("Browser " + (navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/[\d.]+/) || ["Unknown"])[0].replace("/", " "));
+    Say("Screen " + window.innerWidth + " By " + window.innerHeight + " At " + (window.devicePixelRatio || 1) + "x");
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (Space) {
+        Say("Storage Used " + Size(Space.usage || 0) + " Of " + Size(Space.quota || 0));
+      }, function () {});
+    }
     const Cover = document.getElementById("Cover");
     const Fill = document.getElementById("Fill");
     const Edition = document.getElementById("Edition");
@@ -70,6 +81,7 @@ const Frontend = (function () {
     let Opened = false;
     let Limit = Config.Net.Watchdog;
     let Last = "none";
+    let Beat = 0;
 
     const Meter = Motion.Meter(Fill);
     const Swap = Motion.Swapper(Array.from(Edition.children), function () { return Config.Motion.Fade; });
@@ -107,6 +119,10 @@ const Frontend = (function () {
         Abort("E13", "no progress for " + Limit + " ms, last step " + Last);
         return;
       }
+      if (!Failed && !Opened && Now - Alive > Beat + 10000) {
+        Beat = Now - Alive;
+        Say("Still Waiting After " + Last + " " + Math.round(Beat / 1000) + " Seconds");
+      }
       if (!Seen && Now - Born >= Config.Motion.Blank) Unveil();
       Meter.Draw(Now, Born + Config.Motion.Blank, Config.Motion.Pace);
     };
@@ -115,6 +131,7 @@ const Frontend = (function () {
 
     const Report = function (Event) {
       Alive = Date.now();
+      Beat = 0;
       Last = Event.Phase || Last;
       if (Failed) return;
       if (Event.Version && (Event.Version !== Version || Event.Updating !== Updating)) {
@@ -142,7 +159,7 @@ const Frontend = (function () {
       Config: Config,
       Fetch: fetch.bind(window),
       Subtle: crypto.subtle,
-      Store: Backend.Database(Config),
+      Store: Backend.Database(Config, function () { Say(Phrase(Array.prototype.slice.call(arguments))); }),
       Sleep: Pause,
       Now: Date.now,
       Log: function () { Say(Phrase(Array.prototype.slice.call(arguments))); },
@@ -171,6 +188,7 @@ const Frontend = (function () {
         Release: Release,
         Canvas: Canvas,
         Report: Report,
+        Log: Say,
         Opened: function () {
           Opened = true;
           Say("Boot Done");

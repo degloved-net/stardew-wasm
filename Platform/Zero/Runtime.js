@@ -67,8 +67,11 @@ const Runtime = (function () {
       Report({ Phase: Name, Fraction: Span[0] + (Span[1] - Span[0]) * Math.min(1, Math.max(0, Share)) });
     };
 
+    const Note = Options.Log || function () {};
     Phase("Start", 0);
+    Note("Engine Loading");
     const Engine = await Create(Options);
+    Note("Engine Ready");
     const Exports = await Engine.getAssemblyExports(Engine.getConfig().mainAssemblyName);
     const Bridge = Exports.WasmBootstrap;
     const Writer = {
@@ -76,8 +79,10 @@ const Runtime = (function () {
       File: function (Path, Bytes) { Bridge.WriteContentFile(Path, Bytes); }
     };
     Phase("Start", 0.5);
+    Note("Engine Starting");
     await Engine.runMain();
     await Bridge.PreInit();
+    Note("Engine Prepared");
     Phase("Start", 1);
 
     try {
@@ -108,8 +113,11 @@ const Runtime = (function () {
       if (++Tick % 64 === 0) await Pause(0);
     };
     for (const Name of Tars) {
+      Note("Reading " + Name);
       const Whole = await Release.Join(Name);
+      Note("Unpacking " + Name + " " + Math.round(Whole.size / 1048576) + " MB");
       await Archive.Extract(Whole, "/libsdl/", Writer, Step);
+      Note("Unpacked " + Name);
     }
     Phase("Extract", 1);
 
@@ -118,6 +126,7 @@ const Runtime = (function () {
       return [Math.round(Options.Canvas.clientWidth * Ratio), Math.round(Options.Canvas.clientHeight * Ratio)];
     };
     const Size = Measure();
+    Note("Starting The Game Window " + (Size[0] || 1280) + " By " + (Size[1] || 720));
     await Bridge.Init(Size[0] || 1280, Size[1] || 720);
     new ResizeObserver(function () {
       const Now = Measure();
