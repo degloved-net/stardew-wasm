@@ -1,5 +1,5 @@
 (function () {
-  const Version = 5;
+  const Version = 6;
   const Style = "#DevConsole { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; color: #e8eaed; --Fade: 520ms; }\n#DevConsole .Sheet { width: min(880px, 100%); max-height: min(50vh, 400px); display: flex; flex-direction: column; background: #0F0F0F; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open { pointer-events: auto; }\n#DevConsole.Open .Sheet { opacity: 1; transform: none; }\n#DevConsole .Sheet > * { opacity: 0; transform: translateY(8px); transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#DevConsole.Open .Sheet > * { opacity: 1; transform: none; }\n#DevConsole.Open .Sheet > :nth-child(1) { transition-delay: 60ms; }\n#DevConsole.Open .Sheet > :nth-child(2) { transition-delay: 100ms; }\n#DevConsole.Open .Sheet > :nth-child(3) { transition-delay: 140ms; }\n#DevConsole.Open .Sheet > :nth-child(4) { transition-delay: 180ms; }\n#DevConsole.Open .Sheet > :nth-child(5) { transition-delay: 220ms; }\n#DevConsole .Head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }\n#DevConsole .Stamp { display: inline-grid; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; }\n#DevConsole .Stamp span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; opacity: 0; transition: opacity var(--Fade) ease; }\n#DevConsole .Stamp span.On { opacity: 1; }\n#DevConsole .Stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 18px 12px; }\n#DevConsole .Tile { min-width: 96px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; }\n#DevConsole .Tile b { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8b9099; margin-bottom: 3px; }\n#DevConsole .Tile span { font: 500 13px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #f1f3f5; white-space: nowrap; }\n#DevConsole .Net { margin: 0 18px 10px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; font: 500 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #b8bcc4; }\n#DevConsole .Net:empty { display: none; }\n#DevConsole .Net div { display: flex; gap: 14px; }\n#DevConsole .Net em { font-style: normal; color: #8b9099; }\n#DevConsole .Net .Bad { color: #ff8a7a; }\n#DevConsole .Log { flex: 1 1 auto; min-height: 90px; overflow: auto; margin: 0 18px; padding: 10px 14px; border-radius: 16px; background: #0F0F0F; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c4c8cf; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }\n#DevConsole .Log div { white-space: pre-wrap; word-break: break-word; }\n#DevConsole .Log i { font-style: normal; color: #6d727b; margin-right: 10px; }\n#DevConsole .Log .Arx { color: #f1f3f5; }\n#DevConsole .Log .Warn { color: #f2c46d; }\n#DevConsole .Log .Fail { color: #ff8a7a; }\n#DevConsole .Foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 14px; font-size: 12px; color: #8b9099; }\n#DevConsole .Foot div { display: flex; gap: 8px; }\n#DevConsole button { font: 500 12px/1 inherit; font-family: inherit; color: #e8eaed; padding: 8px 13px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: background 160ms ease; }\n#DevConsole button:hover { background: rgba(255, 255, 255, 0.11); }\n#Cover .Logo, #Cover .Track { transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }\n#Cover.Dev .Logo, #Cover.Dev .Track { transform: translateY(-19vh); }\n@media (prefers-reduced-motion: reduce) { #DevConsole .Sheet, #DevConsole .Sheet > * { transition: opacity 120ms linear; transform: none; } }\n";
   const Keep = 400;
   const Shown = 120;
@@ -25,7 +25,6 @@
   let Timer = 0;
   let Count = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
   let Current = "";
-  let Release = "";
   const Born = performance.now();
 
   const Clock = function (Time) {
@@ -152,7 +151,7 @@
     Stamp.append(Make("span"), Make("span"));
     Head.append(Make("div", "Name", "ARX Console for " + Product()), Stamp);
     const Stats = Make("div", "Stats");
-    for (const Label of ["Version", "Step", "Progress", "Elapsed", "Graphics", "Memory"]) {
+    for (const Label of ["Step", "Elapsed", "Graphics", "Memory"]) {
       if (Label === "Graphics" && window.uewGpuCheck === undefined) continue;
       const Tile = Make("div", "Tile");
       Tile.append(Make("b", "", Label), Make("span", "", "-"));
@@ -191,22 +190,14 @@
   const Draw = function () {
     if (!Root) return;
     const Splash = document.getElementById("splash-status");
-    const Percent = document.getElementById("splash-percent");
     const Said = Edition();
     if (Said) Swap(Said);
-    if (Said && !/^(\(|Error)/.test(Said)) Release = Said;
     const Graphics = window.uewUseWebGL ? "WebGL 2" : navigator.gpu ? "WebGPU" : "none";
     const Fill = document.getElementById("Fill");
     const Share = Fill ? parseFloat(Fill.style.width) / 100 || 0 : 0;
     const Phases = typeof Config === "object" && Config.Phases ? Config.Phases : null;
     const Label = !Phases ? "waiting" : Share < Phases.Check[1] ? "checking" : Share < Phases.Download[1] ? "downloading" : Share < Phases.Start[1] ? "starting" : "extracting";
-    if (!Release) {
-      const Local = State.Lines.find(function (Line) { return /^Local Release /.test(Line.Text); });
-      if (Local) Release = Local.Text.slice(14);
-    }
-    Put("Version", Release || "-");
     Put("Step", Splash && Splash.textContent ? Splash.textContent : Label);
-    Put("Progress", Percent ? Percent.textContent : Math.round(Share * 100) + "%");
     Put("Elapsed", Clock(performance.now() - Born));
     Put("Graphics", Graphics);
     Put("Memory", performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : "-");

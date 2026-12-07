@@ -1,5 +1,5 @@
 (function () {
-  const Version = 5;
+  const Version = 6;
   const Style = "";
   const Keep = 400;
   const Shown = 120;
@@ -25,7 +25,6 @@
   let Timer = 0;
   let Count = State.Lines.length ? State.Lines[State.Lines.length - 1].Id : 0;
   let Current = "";
-  let Release = "";
   const Born = performance.now();
 
   const Clock = function (Time) {
@@ -152,7 +151,7 @@
     Stamp.append(Make("span"), Make("span"));
     Head.append(Make("div", "Name", "ARX Console for " + Product()), Stamp);
     const Stats = Make("div", "Stats");
-    for (const Label of ["Version", "Step", "Progress", "Elapsed", "Graphics", "Memory"]) {
+    for (const Label of ["Step", "Elapsed", "Graphics", "Memory"]) {
       if (Label === "Graphics" && window.uewGpuCheck === undefined) continue;
       const Tile = Make("div", "Tile");
       Tile.append(Make("b", "", Label), Make("span", "", "-"));
@@ -191,22 +190,14 @@
   const Draw = function () {
     if (!Root) return;
     const Splash = document.getElementById("splash-status");
-    const Percent = document.getElementById("splash-percent");
     const Said = Edition();
     if (Said) Swap(Said);
-    if (Said && !/^(\(|Error)/.test(Said)) Release = Said;
     const Graphics = window.uewUseWebGL ? "WebGL 2" : navigator.gpu ? "WebGPU" : "none";
     const Fill = document.getElementById("Fill");
     const Share = Fill ? parseFloat(Fill.style.width) / 100 || 0 : 0;
     const Phases = typeof Config === "object" && Config.Phases ? Config.Phases : null;
     const Label = !Phases ? "waiting" : Share < Phases.Check[1] ? "checking" : Share < Phases.Download[1] ? "downloading" : Share < Phases.Start[1] ? "starting" : "extracting";
-    if (!Release) {
-      const Local = State.Lines.find(function (Line) { return /^Local Release /.test(Line.Text); });
-      if (Local) Release = Local.Text.slice(14);
-    }
-    Put("Version", Release || "-");
     Put("Step", Splash && Splash.textContent ? Splash.textContent : Label);
-    Put("Progress", Percent ? Percent.textContent : Math.round(Share * 100) + "%");
     Put("Elapsed", Clock(performance.now() - Born));
     Put("Graphics", Graphics);
     Put("Memory", performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : "-");
