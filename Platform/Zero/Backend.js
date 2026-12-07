@@ -95,32 +95,17 @@ const Backend = (function () {
     return Manifest;
   };
 
-  const Database = function (Settings, Log) {
-    const Say = Log || function () {};
-    let Fallback = null;
-    let Ready = false;
-
+  const Database = function (Settings) {
     const Open = function () {
       return new Promise(function (Resolve, Reject) {
-        const Began = Date.now();
-        const Timer = setTimeout(function () { Reject(new Error("storage did not open in 8000 ms")); }, 8000);
         const Opening = indexedDB.open(Settings.Store.Database, 1);
         Opening.onupgradeneeded = function () {
           Opening.result.createObjectStore(Settings.Store.Table);
         };
-        Opening.onblocked = function () {
-          Say("storage blocked");
-        };
         Opening.onsuccess = function () {
-          clearTimeout(Timer);
-          if (!Ready) {
-            Ready = true;
-            Say("storage ready", Date.now() - Began);
-          }
           Resolve(Opening.result);
         };
         Opening.onerror = function () {
-          clearTimeout(Timer);
           Reject(Opening.error);
         };
       });
@@ -142,33 +127,31 @@ const Backend = (function () {
       });
     };
 
-    const Guard = async function (Mode, Work, Spare) {
-      if (!Fallback) {
-        try {
-          return await Transact(Mode, Work);
-        } catch (Failure) {
-          Fallback = new Map();
-          Say("storage unavailable", Failure && Failure.message);
-        }
-      }
-      return Spare(Fallback);
-    };
-
     return {
       Get: function (Name) {
-        return Guard("readonly", function (Store) { return Store.get(Name); }, function (Map_) { return Map_.get(Name); });
+        return Transact("readonly", function (Store) {
+          return Store.get(Name);
+        });
       },
       Put: function (Name, Value) {
-        return Guard("readwrite", function (Store) { return Store.put(Value, Name); }, function (Map_) { Map_.set(Name, Value); });
+        return Transact("readwrite", function (Store) {
+          return Store.put(Value, Name);
+        });
       },
       Keys: function () {
-        return Guard("readonly", function (Store) { return Store.getAllKeys(); }, function (Map_) { return Array.from(Map_.keys()); });
+        return Transact("readonly", function (Store) {
+          return Store.getAllKeys();
+        });
       },
       Delete: function (Name) {
-        return Guard("readwrite", function (Store) { return Store.delete(Name); }, function (Map_) { Map_.delete(Name); });
+        return Transact("readwrite", function (Store) {
+          return Store.delete(Name);
+        });
       },
       Clear: function () {
-        return Guard("readwrite", function (Store) { return Store.clear(); }, function (Map_) { Map_.clear(); });
+        return Transact("readwrite", function (Store) {
+          return Store.clear();
+        });
       }
     };
   };
@@ -340,7 +323,6 @@ const Backend = (function () {
             throw new Fault("Integrity", "The download does not match its signed checksum");
           }
           Favored = Index;
-          Log("downloaded", Source.Name, File.Name, File.Size);
           return Buffer;
         } catch (Failure) {
           Causes.push(Failure.Code || "Network");
@@ -485,7 +467,6 @@ const Backend = (function () {
       const Held = await Owned();
       const Fresh = Boolean(Found) && (!Saved || Found.Envelope !== Saved.Envelope);
       const Needed = Lacking(Choice.Manifest, Held);
-      Log("cache", Held.size, Choice.Manifest.Files.length - Needed.length, Needed.length);
       if (!Found && Needed.length) {
         const Nothing = new Fault("Offline", "Nothing to open");
         Nothing.Causes = Causes;
@@ -500,8 +481,6 @@ const Backend = (function () {
 
       Target = Choice.Manifest.Version;
       Busy = Boolean(Saved) && Fresh && Lacking(Saved.Manifest, Held).length === 0;
-      Log("plan", Needed.length, Choice.Manifest.Files.length);
-      Phase("Download", 0);
       try {
         await Prepare(Needed, Held);
       } catch (Failure) {

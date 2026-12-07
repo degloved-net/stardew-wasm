@@ -4,7 +4,7 @@ Single-file offline launcher for the Stardew Valley WASM port, run with Concerne
 
 ## Layout
 
-- `Platform/Zero/` launcher source: Config, Motion, Errors, Backend, Archive, Saves, Runtime, Frontend, Launcher.html, plus the Publish, Bundle and Prepare tools. `Console.js` and `Console.css` are the developer console (press / on the loading screen). Prepare bakes them into the release's `Framework/dotnet.js`, so they update with releases.
+- `Platform/Zero/` launcher source: Config, Motion, Errors, Backend, Archive, Saves, Runtime, Frontend, Launcher.html, plus the Publish and Bundle tools.
 - `Platform/SDK/` node tests for Backend, Archive and Bundle.
 - `Platform/Releases/<YY>/<M>/<N>/` one folder per release, changed files only, with a `Signed.json`.
 - `Platform/Dist/` built launcher, gitignored.
@@ -35,7 +35,3 @@ The private signing key is never committed.
 
 - `node --test Platform/SDK/Backend.js Platform/SDK/Archive.js Platform/SDK/Bundle.js`
 - `node Platform/Zero/Bundle.js`
-
-## Console
-
-`Console.js` and `Console.css` are the developer console (press / on the loading screen). Bundle embeds it in `Launcher.html` so it is open during updates, and Prepare bakes the same copy into the release payload. The newer `Version` constant wins and takes over the older instance, so bump `Version` in `Console.js` whenever the console changes. The launcher writes clean PascalCase update lines to `window.Arx`, which the console shows.

@@ -67,11 +67,8 @@ const Runtime = (function () {
       Report({ Phase: Name, Fraction: Span[0] + (Span[1] - Span[0]) * Math.min(1, Math.max(0, Share)) });
     };
 
-    const Note = Options.Log || function () {};
     Phase("Start", 0);
-    Note("Engine Loading");
     const Engine = await Create(Options);
-    Note("Engine Ready");
     const Exports = await Engine.getAssemblyExports(Engine.getConfig().mainAssemblyName);
     const Bridge = Exports.WasmBootstrap;
     const Writer = {
@@ -79,38 +76,25 @@ const Runtime = (function () {
       File: function (Path, Bytes) { Bridge.WriteContentFile(Path, Bytes); }
     };
     Phase("Start", 0.5);
-    Note("Engine Starting");
     await Engine.runMain();
     await Bridge.PreInit();
-    Note("Engine Prepared");
     Phase("Start", 1);
 
-    const Within = function (Work, Limit, Label) {
-      let Timer = null;
-      const Late = new Promise(function (Resolve, Reject) {
-        Timer = setTimeout(function () { Reject(new Error(Label + " did not finish in " + Limit / 1000 + " seconds")); }, Limit);
-      });
-      return Promise.race([Work, Late]).finally(function () { clearTimeout(Timer); });
-    };
-    const Restore = async function (Name, Folder, Label) {
-      try {
-        Note("Reading " + Label);
-        const Saved = await Within(Saves.Read(Settings, Name), 15000, "Reading " + Label);
-        if (!Saved) {
-          Note("No " + Label + " Yet");
-          return;
-        }
-        Note("Restoring " + Label + " " + Math.max(1, Math.round(Saved.size / 1024)) + " KB");
-        if (Folder) Bridge.CreateContentDirectory(Folder);
-        const Count = await Within(Archive.Extract(Saved, Folder ? Folder + "/" : "/libsdl/saves/", Writer), 60000, "Restoring " + Label);
-        Note("Restored " + Label + " " + Count + " Files");
-      } catch (Failure) {
-        Note("Skipped " + Label + " " + String(Failure && Failure.message ? Failure.message : Failure).replace(/[^A-Za-z0-9 ]+/g, " ").slice(0, 80));
-        console.error("Couldn't restore " + Name + "; archive was ignored:", Failure);
+    try {
+      const Saved = await Saves.Read(Settings, "Saves.tar");
+      if (Saved) {
+        Bridge.CreateContentDirectory("/libsdl/saves/Saves");
+        await Archive.Extract(Saved, "/libsdl/saves/Saves/", Writer);
       }
-    };
-    await Restore("Saves.tar", "/libsdl/saves/Saves", "Saves");
-    await Restore("DevicePreferences.tar", "", "Device Preferences");
+    } catch (Failure) {
+      console.error("Couldn't restore Saves.tar; archive was ignored:", Failure);
+    }
+    try {
+      const Preferences = await Saves.Read(Settings, "DevicePreferences.tar");
+      if (Preferences) await Archive.Extract(Preferences, "/libsdl/saves/", Writer);
+    } catch (Failure) {
+      console.error("Couldn't restore DevicePreferences.tar; archive was ignored:", Failure);
+    }
 
     const Tars = ["Content.tar", "ContentAudio.tar"].filter(function (Name) { return Release.Group(Name); });
     const Sizes = new Map(Release.Manifest.Files.map(function (File) { return [File.Name, File.Size]; }));
@@ -124,11 +108,8 @@ const Runtime = (function () {
       if (++Tick % 64 === 0) await Pause(0);
     };
     for (const Name of Tars) {
-      Note("Reading " + Name);
       const Whole = await Release.Join(Name);
-      Note("Unpacking " + Name + " " + Math.round(Whole.size / 1048576) + " MB");
       await Archive.Extract(Whole, "/libsdl/", Writer, Step);
-      Note("Unpacked " + Name);
     }
     Phase("Extract", 1);
 
@@ -137,7 +118,6 @@ const Runtime = (function () {
       return [Math.round(Options.Canvas.clientWidth * Ratio), Math.round(Options.Canvas.clientHeight * Ratio)];
     };
     const Size = Measure();
-    Note("Starting The Game Window " + (Size[0] || 1280) + " By " + (Size[1] || 720));
     await Bridge.Init(Size[0] || 1280, Size[1] || 720);
     new ResizeObserver(function () {
       const Now = Measure();
