@@ -68,6 +68,8 @@ const Frontend = (function () {
     let Seen = false;
     let Alive = Born;
     let Opened = false;
+    let Limit = Config.Net.Watchdog;
+    let Last = "none";
 
     const Meter = Motion.Meter(Fill);
     const Swap = Motion.Swapper(Array.from(Edition.children), function () { return Config.Motion.Fade; });
@@ -94,14 +96,15 @@ const Frontend = (function () {
       if (!Seen) setTimeout(Unveil, Math.max(0, Born + Config.Motion.Blank - Date.now()));
       Updating = false;
       Words(true);
+      if (Code === "E13") Say("Stalled After " + Last);
       Say("Error " + Code);
       Errors.Record(Code, Detail, Version || Config.Shipped);
     };
 
     const Draw = function () {
       const Now = Date.now();
-      if (!Failed && !Opened && Now - Alive > Config.Net.Watchdog) {
-        Abort("E13", "no progress for " + Config.Net.Watchdog + " ms");
+      if (!Failed && !Opened && Now - Alive > Limit) {
+        Abort("E13", "no progress for " + Limit + " ms, last step " + Last);
         return;
       }
       if (!Seen && Now - Born >= Config.Motion.Blank) Unveil();
@@ -112,6 +115,7 @@ const Frontend = (function () {
 
     const Report = function (Event) {
       Alive = Date.now();
+      Last = Event.Phase || Last;
       if (Failed) return;
       if (Event.Version && (Event.Version !== Version || Event.Updating !== Updating)) {
         if (Event.Updating !== Updating) Say(Event.Updating ? "Update Begin " + Event.Version : "Update End");
@@ -158,6 +162,8 @@ const Frontend = (function () {
     Words();
     Say("Release " + Release.Version + " " + Release.Origin);
     Say("Boot Start");
+    Limit = Config.Net.Watchdog * 5;
+    Alive = Date.now();
 
     try {
       await Runtime.Boot({
