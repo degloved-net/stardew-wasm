@@ -86,7 +86,7 @@
     if (State.Lines.length > Keep) State.Lines.shift();
   };
 
-  for (const Level of /Stardew/.test(Product()) ? [] : ["log", "info", "warn", "error"]) {
+  for (const Level of ["log", "info", "warn", "error"]) {
     const Real = console[Level].bind(console);
     console[Level] = function () {
       if (!State.Dead) Add(Level, Pretty(Array.prototype.map.call(arguments, Text).join(" ")), performance.now(), "");

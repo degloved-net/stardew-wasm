@@ -133,8 +133,10 @@ const Frontend = (function () {
           Opened = true;
           clearInterval(Ticker);
           Fill.style.width = "100%";
-          Cover.classList.add("Out");
-          setTimeout(function () { Cover.style.display = "none"; }, Config.Motion.Dissolve + 50);
+          setTimeout(function () {
+            Cover.classList.add("Out");
+            setTimeout(function () { Cover.style.display = "none"; }, Config.Motion.Dissolve + 50);
+          }, 300);
         }
       });
     } catch (Problem) {
