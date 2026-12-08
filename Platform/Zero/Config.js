@@ -42,7 +42,7 @@ const Config = {
     Database: "StardewLauncher",
     Table: "Builds",
     Release: "Current",
-    Saves: "StardewSaves"
+    Saves: "stardew-saves"
   },
   Errors: {
     Log: "StardewErrors",

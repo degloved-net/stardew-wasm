@@ -2,7 +2,7 @@ const Saves = (function () {
   let Handle = null;
 
   const Base = function (Settings) {
-    if (!Handle) Handle = Backend.Database({ Store: { Database: Settings.Store.Saves, Table: "Files" } });
+    if (!Handle) Handle = Backend.Database({ Store: { Database: Settings.Store.Saves, Table: "kv" } });
     return Handle;
   };
 
