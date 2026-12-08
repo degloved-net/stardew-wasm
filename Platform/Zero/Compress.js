@@ -329,7 +329,7 @@ const Compress = function (Source) {
   for (const [From, To] of [...Renames.entries()].slice(0, 20)) {
     console.log(`  ${From} → ${To}`);
   }
-  if (Map.size > 20) console.log(`  ... and ${Renames.size - 20} more`);
+  if (Renames.size > 20) console.log(`  ... and ${Renames.size - 20} more`);
 
   // Now process each block individually (but with the shared map)
   const NewBlocks = Blocks.map(B => {
@@ -344,7 +344,45 @@ const Compress = function (Source) {
     Out = Out.slice(0, B.Start) + "<script>" + NewBlocks[I] + "</script>" + Out.slice(B.End);
   }
 
+
+// XOR-encrypt CDN endpoints so they don't appear as plaintext in the bundle
+const EncryptStrings = function (Html) {
+  const Targets = [
+    "https://raw.githubusercontent.com/{Repo}/{Ref}/{Path}",
+    "https://fastly.jsdelivr.net/gh/{Repo}@{Ref}/{Path}",
+    "https://cdn.jsdelivr.net/gh/{Repo}@{Ref}/{Path}",
+    "https://gcore.jsdelivr.net/gh/{Repo}@{Ref}/{Path}",
+    "chalantpowered/Stardew",
+    "Latest.json",
+  ];
+
+  // 16-byte XOR key
+  const Key = [67,108,99,55,122,80,113,247,88,165,201,34,77,120,43,91];
+
+  const Xor = function (S) {
+    const Bytes = Array.from(S, function (C, I) { return C.charCodeAt(0) ^ Key[I % Key.length]; });
+    return btoa(String.fromCharCode.apply(null, Bytes));
+  };
+
+  // Tiny decoder injected as a script block before the first plain <script>
+  const Decoder = "<script>const $K=[" + Key.join(",") + "];const $D=function(S){" +
+    'return atob(S).split("").map(function(C,I){return String.fromCharCode(C.charCodeAt(0)^$K[I%$K.length])}).join("")' +
+    "};</script>";
+
+  // Inject before the first plain <script> (not <script type=...>)
+  let Out = Html.replace("<script>", Decoder + "<script>");
+
+  // Replace each target string literal with a $D(...) call
+  for (const T of Targets) {
+    const Quoted = JSON.stringify(T);
+    const Enc = "$D(" + JSON.stringify(Xor(T)) + ")";
+    Out = Out.split(Quoted).join(Enc);
+  }
+
   return Out;
+};
+
+  return EncryptStrings(Out);
 };
 
 if (require.main === module) {
